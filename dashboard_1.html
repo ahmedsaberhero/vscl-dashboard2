@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم الموظفين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-glow: rgba(0,212,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+  .header-title { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .header-badge {
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 8px 16px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* MAIN */
+  .main { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+
+  /* FILTERS */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+  .filter-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-select, .filter-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    direction: rtl;
+  }
+  .filter-select:focus, .filter-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+  .filter-select option { background: var(--surface2); }
+  .reset-btn {
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    border: none; border-radius: 10px;
+    padding: 9px 18px; color: white;
+    font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; align-self: flex-end;
+    white-space: nowrap;
+  }
+  .reset-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 0 16px 0 80px;
+    opacity: 0.12;
+  }
+  .kpi-card:nth-child(1)::before { background: var(--accent); }
+  .kpi-card:nth-child(2)::before { background: var(--accent2); }
+  .kpi-card:nth-child(3)::before { background: var(--accent3); }
+  .kpi-card:nth-child(4)::before { background: var(--accent4); }
+  .kpi-card:nth-child(5)::before { background: var(--danger); }
+  .kpi-card:hover { transform: translateY(-3px); border-color: rgba(0,212,255,0.3); box-shadow: 0 8px 32px var(--card-glow); }
+  .kpi-icon { font-size: 28px; margin-bottom: 10px; }
+  .kpi-value { font-size: 36px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .kpi-card:nth-child(1) .kpi-value { color: var(--accent); }
+  .kpi-card:nth-child(2) .kpi-value { color: var(--accent2); }
+  .kpi-card:nth-child(3) .kpi-value { color: var(--accent3); }
+  .kpi-card:nth-child(4) .kpi-value { color: var(--accent4); }
+  .kpi-card:nth-child(5) .kpi-value { color: var(--danger); }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 16px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chart-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  .chart-wrap { height: 220px; position: relative; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .result-count {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent); border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; font-weight: 700;
+  }
+  .table-wrap { overflow-x: auto; max-height: 480px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { position: sticky; top: 0; z-index: 10; }
+  th {
+    background: var(--surface2);
+    padding: 12px 16px; text-align: right;
+    font-weight: 700; font-size: 12px;
+    color: var(--muted); letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none; cursor: pointer;
+  }
+  th:hover { color: var(--accent); }
+  tbody tr {
+    border-bottom: 1px solid rgba(30,45,69,0.6);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(0,212,255,0.04); }
+  td { padding: 10px 16px; text-align: right; white-space: nowrap; }
+  td.name-cell { font-weight: 600; color: var(--text); }
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .badge-server-250 { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+  .badge-server-100 { background: rgba(124,58,237,0.12); color: #a78bfa; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-server-101 { background: rgba(16,185,129,0.12); color: var(--accent3); border: 1px solid rgba(16,185,129,0.25); }
+  .badge-server-103 { background: rgba(245,158,11,0.12); color: var(--accent4); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-server-105 { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
+  .badge-branch { background: rgba(30,45,69,1); color: #94a3b8; border: 1px solid var(--border); }
+  .row-num { color: var(--muted); font-size: 11px; }
+  .no-results {
+    text-align: center; padding: 48px;
+    color: var(--muted); font-size: 14px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .charts-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .main { padding: 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-icon">📊</div>
+    <div>
+      <div class="header-title">لوحة تحكم الموظفين</div>
+      <div class="header-sub">VSCL — إدارة السيرفرات والفروع</div>
+    </div>
+  </div>
+  <div class="header-badge" id="live-count">جاري التحميل...</div>
+</div>
+
+<div class="main">
+
+  <!-- FILTERS -->
+  <div class="filters-bar">
+    <div class="filter-group" style="flex:2; min-width:200px;">
+      <label class="filter-label">🔍 بحث بالاسم</label>
+      <input type="text" class="filter-input" id="search" placeholder="اكتب اسم الموظف...">
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">🌿 الفرع</label>
+      <select class="filter-select" id="filter-branch">
+        <option value="">الكل</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">🚀 المشروع</label>
+      <select class="filter-select" id="filter-project">
+        <option value="">الكل</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">🖥️ السيرفر</label>
+      <select class="filter-select" id="filter-server">
+        <option value="">الكل</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">👤 المشرف</label>
+      <select class="filter-select" id="filter-supervisor">
+        <option value="">الكل</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="resetFilters()">↺ إعادة تعيين</button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-value" id="kpi-total">0</div>
+      <div class="kpi-label">إجمالي الموظفين</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-value" id="kpi-branches">0</div>
+      <div class="kpi-label">عدد الفروع</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📁</div>
+      <div class="kpi-value" id="kpi-projects">0</div>
+      <div class="kpi-label">عدد المشاريع</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🖥️</div>
+      <div class="kpi-value" id="kpi-servers">0</div>
+      <div class="kpi-label">عدد السيرفرات</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">👨‍💼</div>
+      <div class="kpi-value" id="kpi-supervisors">0</div>
+      <div class="kpi-label">عدد المشرفين</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">توزيع الموظفين حسب الفرع</div>
+      <div class="chart-wrap"><canvas id="chartBranch"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">توزيع الموظفين حسب المشروع</div>
+      <div class="chart-wrap"><canvas id="chartProject"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">توزيع الموظفين حسب السيرفر</div>
+      <div class="chart-wrap"><canvas id="chartServer"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">📋 بيانات الموظفين</div>
+      <div class="result-count" id="result-count">0 موظف</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th onclick="sortBy('name')">الاسم ↕</th>
+            <th onclick="sortBy('branch')">الفرع ↕</th>
+            <th onclick="sortBy('project')">المشروع ↕</th>
+            <th onclick="sortBy('server')">السيرفر ↕</th>
+            <th>التحويله</th>
+            <th>مفتاح الاتصال</th>
+            <th onclick="sortBy('supervisor')">المشرف ↕</th>
+            <th>رقم العمل</th>
+            <th>الإيميل</th>
+            <th>المسمى الوظيفي</th>
+            <th>الكود</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="no-results" id="noResults" style="display:none">لا توجد نتائج مطابقة للبحث</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const RAW = [{"num": "", "name": "غير متوفر", "server": "250", "transfer": "", "ext": "703", "supervisor": "", "work_num": "", "branch": "", "ip": "51.0", "seat": "3.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم حذيفة", "server": "250", "transfer": "", "ext": "706", "supervisor": "", "work_num": "561153262.0", "branch": "", "ip": "51.0", "seat": "2.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "1.0", "name": "صابرين ادريس", "server": "250", "transfer": "832", "ext": "701", "supervisor": "نورا  سليمان", "work_num": "569477515.0", "branch": "الدقي", "ip": "51.0", "seat": "1.0", "project": "تامين", "email": "Sabreen.Idris@vscl.com.sa", "job_title": "محصل", "job_code": "F00085", "is_employee": true}, {"num": "", "name": "متوفر", "server": "250", "transfer": "", "ext": "708", "supervisor": "", "work_num": "562336626.0", "branch": "", "ip": "51.0", "seat": "4.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "2.0", "name": "مرام عبدالرحيم", "server": "250", "transfer": "827", "ext": "854", "supervisor": "نورا  سليمان", "work_num": "562330858.0", "branch": "الدقي", "ip": "155.0", "seat": "4.0", "project": "تامين", "email": "maram.abdalraheem@vscl.com.sa", "job_title": "محصل", "job_code": "F00038", "is_employee": true}, {"num": "3.0", "name": "ثويبة دفع الله", "server": "250", "transfer": "829", "ext": "852", "supervisor": "نورا  سليمان", "work_num": "544877218.0", "branch": "الدقي", "ip": "155.0", "seat": "2.0", "project": "تامين", "email": "thowayba.ahmed@vscl.com.sa", "job_title": "محصل", "job_code": "F00037", "is_employee": true}, {"num": "4.0", "name": "كمال الوجيه", "server": "250", "transfer": "3008", "ext": "851", "supervisor": "يحي", "work_num": "568099577.0", "branch": "الرياض", "ip": "155.0", "seat": "1.0", "project": "التعاونية - طرف ثالث", "email": "Kamal.Alwajih@vscl.com.sa", "job_title": "محصل", "job_code": "104", "is_employee": true}, {"num": "5.0", "name": "صالح حسين", "server": "250", "transfer": "3033", "ext": "855", "supervisor": "يحي", "work_num": "561145035.0", "branch": "الرياض", "ip": "155.0", "seat": "5.0", "project": "تامين", "email": "salehhussein@vscl.com.sa", "job_title": "محصل", "job_code": "502", "is_employee": true}, {"num": "6.0", "name": "احمد معاذ", "server": "250", "transfer": "3037", "ext": "856", "supervisor": "يحي", "work_num": "560779446.0", "branch": "الرياض", "ip": "155.0", "seat": "6.0", "project": "التعاونية - حق رجوع", "email": "ahmed.maaz@vscl.com.sa", "job_title": "محصل", "job_code": "506", "is_employee": true}, {"num": "7.0", "name": "قصى عبد الله عبد الباقي", "server": "250", "transfer": "731", "ext": "853", "supervisor": "احمد مصطفي عوض", "work_num": "561146357.0", "branch": "الدقي", "ip": "155.0", "seat": "3.0", "project": "موبايلي", "email": "qusay.abdalla@vscl.com.sa", "job_title": "محصل", "job_code": "F00026", "is_employee": true}, {"num": "", "name": "متوفر", "server": "250", "transfer": "831", "ext": "8577", "supervisor": "", "work_num": "562331983.0", "branch": "", "ip": "155.0", "seat": "7.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "8.0", "name": "رغدة الفاتح ابراهيم طه", "server": "250", "transfer": "714", "ext": "858", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "562329116.0", "branch": "الدقي", "ip": "155.0", "seat": "8.0", "project": "موبايلي", "email": "Raghdah.AlFatih@vscl.com.sa", "job_title": "محصل", "job_code": "F00089", "is_employee": true}, {"num": "", "name": "دعم / مشاعل", "server": "250", "transfer": "830", "ext": "803", "supervisor": "", "work_num": "561776010.0", "branch": "", "ip": "215.0", "seat": "3.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي/ تامين", "server": "250", "transfer": "", "ext": "804", "supervisor": "الدقي/ تامين", "work_num": "562334037.0", "branch": "", "ip": "215.0", "seat": "4.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "9.0", "name": "عبدالكريم خميس", "server": "250", "transfer": "3001", "ext": "806", "supervisor": "يحي", "work_num": "562335025.0", "branch": "الرياض", "ip": "215.0", "seat": "6.0", "project": "التعاونية - حق رجوع", "email": "abdulkareem@vscl.com.sa", "job_title": "محصل", "job_code": "516", "is_employee": true}, {"num": "10.0", "name": "كريمة ناصر عبدالعال", "server": "250", "transfer": "828", "ext": "805", "supervisor": "نورا  سليمان", "work_num": "561153186.0", "branch": "الدقي", "ip": "215.0", "seat": "5.0", "project": "تامين", "email": "karema.Nasr@vscl.com.sa", "job_title": "محصل", "job_code": "F00185", "is_employee": true}, {"num": "11.0", "name": "تهاني حامد محمود اسماعيل", "server": "250", "transfer": "738", "ext": "807", "supervisor": "احمد مصطفي عوض", "work_num": "569477247.0", "branch": "الدقي", "ip": "215.0", "seat": "7.0", "project": "موبايلي", "email": "tahani.hamid@vscl.com.sa", "job_title": "محصل", "job_code": "F00183", "is_employee": true}, {"num": "12.0", "name": "محمود جمال محمد", "server": "250", "transfer": "710", "ext": "802", "supervisor": "احمد مصطفي عوض", "work_num": "545167677.0", "branch": "الدقي", "ip": "215.0", "seat": "2.0", "project": "موبايلي", "email": "mahmoud.jamal@vscl.com.sa", "job_title": "محصل", "job_code": "F00056", "is_employee": true}, {"num": "13.0", "name": "إبراهيم يحي", "server": "250", "transfer": "3047", "ext": "808", "supervisor": "يحي", "work_num": "561148564.0", "branch": "الرياض", "ip": "215.0", "seat": "8.0", "project": "تامين", "email": "ibrahim.yahya@vscl.com.sa", "job_title": "محصل", "job_code": "", "is_employee": true}, {"num": "14.0", "name": "عثمان مدني", "server": "250", "transfer": "711", "ext": "801", "supervisor": "احمد مصطفي عوض", "work_num": "569477994.0", "branch": "الدقي", "ip": "215.0", "seat": "1.0", "project": "موبايلي", "email": "othman.madani@vscl.com.sa", "job_title": "محصل", "job_code": "F00057", "is_employee": true}, {"num": "15.0", "name": "محمد صالح", "server": "250", "transfer": "3029", "ext": "862", "supervisor": "يحي", "work_num": "561148201.0", "branch": "الرياض", "ip": "221.0", "seat": "2.0", "project": "التعاونيه حق رجوع", "email": "mohammed.saleh@vscl.com.sa", "job_title": "محصل", "job_code": "511", "is_employee": true}, {"num": "16.0", "name": "محمد محجوب", "server": "250", "transfer": "3011", "ext": "864", "supervisor": "يحي", "work_num": "547714828.0", "branch": "الرياض", "ip": "221.0", "seat": "4.0", "project": "التعاونية - حق رجوع", "email": "mohammed.mohgoub@vscl.com.sa", "job_title": "محصل", "job_code": "515", "is_employee": true}, {"num": "17.0", "name": "غلا صلاح", "server": "250", "transfer": "3004", "ext": "861", "supervisor": "الاداره", "work_num": "562332939.0", "branch": "جدة 2", "ip": "221.0", "seat": "1.0", "project": "موبايلي", "email": "gala.salah@vscl.com.sa", "job_title": "محصل", "job_code": "اونلاين", "is_employee": true}, {"num": "18.0", "name": "سارة محمد", "server": "250", "transfer": "732", "ext": "866", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "561146539.0", "branch": "الدقي", "ip": "221.0", "seat": "6.0", "project": "موبايلي", "email": "sara.mohammed@vscl.com.sa", "job_title": "محصل", "job_code": "F00029", "is_employee": true}, {"num": "19.0", "name": "عهد يوسف", "server": "250", "transfer": "3036", "ext": "863", "supervisor": "يحي", "work_num": "562330738.0", "branch": "الرياض", "ip": "221.0", "seat": "3.0", "project": "التعاونية - حق رجوع", "email": "ahad.yousef@vscl.com.sa", "job_title": "محصل", "job_code": "114", "is_employee": true}, {"num": "20.0", "name": "تماضر ابراهيم احمد فضل", "server": "250", "transfer": "834", "ext": "868", "supervisor": "نورا  سليمان", "work_num": "561153436.0", "branch": "الدقي", "ip": "221.0", "seat": "8.0", "project": "تامين", "email": "Tamadher.Ibrahim@vscl.com.sa", "job_title": "محصل", "job_code": "F00168", "is_employee": true}, {"num": "21.0", "name": "يحي محمد", "server": "250", "transfer": "712", "ext": "865", "supervisor": "احمد مصطفي عوض", "work_num": "561146024.0", "branch": "الدقي", "ip": "221.0", "seat": "5.0", "project": "موبايلي", "email": "yahya.mohamed@vscl.com.sa", "job_title": "محصل", "job_code": "F00058", "is_employee": true}, {"num": "", "name": "دعم موبايلي فاطمة سعيد", "server": "250", "transfer": "", "ext": "867", "supervisor": "", "work_num": "562337075.0", "branch": "", "ip": "221.0", "seat": "7.0", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "عهد القديم-دعم", "server": "100", "transfer": "", "ext": "48", "supervisor": "", "work_num": "115007048.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "604", "is_employee": false}, {"num": "", "name": "كمال الوجيه -دعم", "server": "100", "transfer": "605", "ext": "47", "supervisor": "", "work_num": "115007047.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم تامين الرياض", "server": "100", "transfer": "", "ext": "50", "supervisor": "", "work_num": "115007050.0", "branch": "", "ip": "", "seat": "", "project": "دعم تامين", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم تامين الرياض", "server": "100", "transfer": "718", "ext": "95", "supervisor": "", "work_num": "115000895.0", "branch": "", "ip": "", "seat": "", "project": "دعم تامين", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "تست اودو ديلر فاطمة", "server": "105", "transfer": "216", "ext": "53", "supervisor": "", "work_num": "115007053.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "تست اودو ديلر حذيفة", "server": "105", "transfer": "209", "ext": "318", "supervisor": "", "work_num": "115100318.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "تست اودو ديلر ناصر", "server": "105", "transfer": "622", "ext": "88", "supervisor": "", "work_num": "115000888.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي /عام", "server": "100", "transfer": "730", "ext": "302", "supervisor": "", "work_num": "115100302.0", "branch": "", "ip": "", "seat": "", "project": "دعم الدقي /عام", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي /عام", "server": "101", "transfer": "", "ext": "913", "supervisor": "", "work_num": "115004913.0", "branch": "", "ip": "", "seat": "", "project": "دعم الدقي /عام", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي /عام", "server": "101", "transfer": "", "ext": "918", "supervisor": "", "work_num": "115004918.0", "branch": "", "ip": "", "seat": "", "project": "دعم الدقي /عام", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي /عام", "server": "101", "transfer": "", "ext": "919", "supervisor": "", "work_num": "115004919.0", "branch": "", "ip": "", "seat": "", "project": "دعم الدقي /عام", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي /عام", "server": "100", "transfer": "607", "ext": "300", "supervisor": "", "work_num": "115100300.0", "branch": "", "ip": "", "seat": "", "project": "دعم الدقي /عام", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "", "name": "دعم الدقي/ تامين", "server": "100", "transfer": "", "ext": "304", "supervisor": "الدقي/ تامين", "work_num": "115100304.0", "branch": "", "ip": "", "seat": "", "project": "", "email": "", "job_title": "", "job_code": "", "is_employee": false}, {"num": "22.0", "name": "سالم احمد سالم باقيس", "server": "100", "transfer": "736", "ext": "87", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115000887.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Salem.Ahmed@vscl.com.sa", "job_title": "محصل", "job_code": "F00174", "is_employee": true}, {"num": "23.0", "name": "ابراهيم محمد احمد كمال", "server": "101", "transfer": "735", "ext": "916", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115004916.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Ibrahim.Mohammed@vscl.com.sa", "job_title": "محصل", "job_code": "F00172", "is_employee": true}, {"num": "24.0", "name": "هديل عواتي محمد حمدي", "server": "101", "transfer": "728", "ext": "914", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115004914.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Hadeel.Awati@vscl.com.sa", "job_title": "محصل", "job_code": "F00171", "is_employee": true}, {"num": "25.0", "name": "عزة محمد اسحق محمد", "server": "100", "transfer": "734", "ext": "319", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115100319.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Azza.Mohamed@vscl.com.sa", "job_title": "محصل", "job_code": "F00170", "is_employee": true}, {"num": "26.0", "name": "حسين محمد عبدالقادر الحبشي", "server": "100", "transfer": "733", "ext": "308", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115100308.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Hussein.Mohammed@vscl.com.sa", "job_title": "محصل", "job_code": "F00169", "is_employee": true}, {"num": "27.0", "name": "امجد محمد نورالدين الحاج", "server": "100", "transfer": "719", "ext": "96", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115000896.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Amjad.NourEl-Din@vscl.com.sa", "job_title": "", "job_code": "F00165", "is_employee": true}, {"num": "28.0", "name": "ثرياء علي خادم موسي", "server": "100", "transfer": "3007", "ext": "313", "supervisor": "الإدارة", "work_num": "115100313.0", "branch": "الرياض", "ip": "", "seat": "", "project": "شركات", "email": "Thuraya.Ali@vscl.com.sa", "job_title": "محصل", "job_code": "F00164", "is_employee": true}, {"num": "29.0", "name": "ايان سامي دمياطي", "server": "100", "transfer": "3009", "ext": "311", "supervisor": "الاداره", "work_num": "115100311.0", "branch": "جدة 2", "ip": "", "seat": "", "project": "موبايلي", "email": "ayan.domyati@vscl.com.sa", "job_title": "محصل", "job_code": "اونلاين", "is_employee": true}, {"num": "30.0", "name": "جوهره سعيد هلابي", "server": "100", "transfer": "3026", "ext": "310", "supervisor": "الاداره", "work_num": "115100310.0", "branch": "جدة 2", "ip": "", "seat": "", "project": "موبايلي", "email": "jawharah.saeed@vscl.com.sa", "job_title": "محصل", "job_code": "اونلاين", "is_employee": true}, {"num": "31.0", "name": "خالد سليمان", "server": "100", "transfer": "706", "ext": "301", "supervisor": "احمد مصطفي عوض", "work_num": "115100301.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "khaled.suleiman@vscl.com.sa", "job_title": "محصل", "job_code": "F00060", "is_employee": true}, {"num": "32.0", "name": "فاطمة علي", "server": "100", "transfer": "3038", "ext": "92", "supervisor": "يحي", "work_num": "115000892.0", "branch": "الرياض", "ip": "", "seat": "", "project": "تامين", "email": "Fatima.Ali@vscl.com.sa", "job_title": "محصل", "job_code": "", "is_employee": true}, {"num": "33.0", "name": "احمد صالح", "server": "100", "transfer": "3041", "ext": "43", "supervisor": "يحي", "work_num": "115007043.0", "branch": "الرياض", "ip": "", "seat": "", "project": "التعاونية - حق رجوع", "email": "ahmed.saleh@vscl.com.sa", "job_title": "محصل", "job_code": "", "is_employee": true}, {"num": "34.0", "name": "دعاء الفاتح عثمان حسن", "server": "103", "transfer": "642", "ext": "84", "supervisor": "تحت تغير مشرف", "work_num": "115000884.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Duaa.Othman@vscl.com.sa", "job_title": "محصل", "job_code": "F00042", "is_employee": true}, {"num": "35.0", "name": "حسن عبدالله الحسن", "server": "100", "transfer": "705", "ext": "315", "supervisor": "احمد مصطفي عوض", "work_num": "115100315.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Hassan.Abdullah@vscl.com.sa", "job_title": "محصل", "job_code": "F00179", "is_employee": true}, {"num": "36.0", "name": "جمينة بدر الدين ادم", "server": "100", "transfer": "737", "ext": "52", "supervisor": "احمد مصطفي عوض", "work_num": "115007052.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Jumina.Badr@vscl.com.sa", "job_title": "محصل", "job_code": "F00180", "is_employee": true}, {"num": "37.0", "name": "ولاء عاطف بخيت", "server": "101", "transfer": "709", "ext": "912", "supervisor": "احمد مصطفي عوض", "work_num": "115004912.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "walaa.bakhit@vscl.com.sa", "job_title": "محصل", "job_code": "F00063", "is_employee": true}, {"num": "38.0", "name": "نبيلة رمضان ادم محمد", "server": "103", "transfer": "633", "ext": "80", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000880.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Nabila.Ramadan@vscl.com.sa", "job_title": "محصل", "job_code": "F00167", "is_employee": true}, {"num": "39.0", "name": "نيروز", "server": "103", "transfer": "639", "ext": "316", "supervisor": "تحت تغير مشرف", "work_num": "115100316.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Nirouz.Faisal@vscl.com.sa", "job_title": "محصل", "job_code": "F00110", "is_employee": true}, {"num": "40.0", "name": "منية عوض مرسي امين", "server": "100", "transfer": "857", "ext": "312", "supervisor": "ا.محمد اسماعيل", "work_num": "115100312.0", "branch": "الدقي", "ip": "", "seat": "", "project": "علم تم", "email": "munia.awad@vscl.com.sa", "job_title": "محصل", "job_code": "F00043", "is_employee": true}, {"num": "41.0", "name": "محمد ايمن", "server": "103", "transfer": "603", "ext": "41", "supervisor": "تحت تغير مشرف", "work_num": "115007041.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "mohamed.ayman@vscl.com.sa", "job_title": "محصل", "job_code": "F00013", "is_employee": true}, {"num": "42.0", "name": "سامي عبدالوهاب صالح الحاج", "server": "103", "transfer": "606", "ext": "314", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115100314.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Sami.Abdulwahab@vscl.com.sa", "job_title": "محصل", "job_code": "F00087", "is_employee": true}, {"num": "43.0", "name": "روان مبارك ادم نورالدين", "server": "103", "transfer": "613", "ext": "81", "supervisor": "تحت تغير مشرف", "work_num": "115000881.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "rawan.mubarak@vscl.com.sa", "job_title": "محصل", "job_code": "F00044", "is_employee": true}, {"num": "44.0", "name": "ريم حسن جمع صالح", "server": "103", "transfer": "614", "ext": "306", "supervisor": "تحت تغير مشرف", "work_num": "115100306.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "reem.hassan@vscl.com.sa", "job_title": "محصل", "job_code": "F00045", "is_employee": true}, {"num": "45.0", "name": "مصطفي محمد", "server": "100", "transfer": "858", "ext": "82", "supervisor": "ا.محمد اسماعيل", "work_num": "115000882.0", "branch": "الدقي", "ip": "", "seat": "", "project": "علم تم", "email": "moustafa.mohamed@vscl.com.sa", "job_title": "محصل", "job_code": "F00034", "is_employee": true}, {"num": "46.0", "name": "خالد كمال", "server": "100", "transfer": "3013", "ext": "59", "supervisor": "يحي", "work_num": "115007059.0", "branch": "الرياض", "ip": "", "seat": "", "project": "اسيج", "email": "khaled.kamal@vscl.com.sa", "job_title": "محصل", "job_code": "", "is_employee": true}, {"num": "47.0", "name": "ساجدة محمد نجيب", "server": "103", "transfer": "257", "ext": "40", "supervisor": "محمد سعيد", "work_num": "115007040.0", "branch": "العبور", "ip": "", "seat": "", "project": "STC", "email": "sajda.mohamed@vscl.com.sa", "job_title": "محصل", "job_code": "F00027", "is_employee": true}, {"num": "48.0", "name": "رزان عاصم", "server": "103", "transfer": "214", "ext": "44", "supervisor": "محمد سعيد", "work_num": "115007044.0", "branch": "العبور", "ip": "", "seat": "", "project": "STC", "email": "razan.asim@vscl.com.sa", "job_title": "محصل", "job_code": "F00023", "is_employee": true}, {"num": "49.0", "name": "شهد مبارك سعيد", "server": "103", "transfer": "638", "ext": "06", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115000906.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "shahid.mubarak@vscl.com.sa", "job_title": "محصل", "job_code": "F00181", "is_employee": true}, {"num": "50.0", "name": "مروان ماهر محمد صالح", "server": "103", "transfer": "620", "ext": "86", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115000886.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "marwan.maher@vscl.com.sa", "job_title": "محصل", "job_code": "F00065", "is_employee": true}, {"num": "51.0", "name": "عبدالرحمن صابر محمد فرح", "server": "103", "transfer": "621", "ext": "85", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115000885.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "abdulrahman.saber@vscl.com.sa", "job_title": "محصل", "job_code": "F00066", "is_employee": true}, {"num": "52.0", "name": "احمد منصور ابراهيم عثمان", "server": "103", "transfer": "641", "ext": "42", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115007042.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Ahmed.Mansour@vscl.com.sa", "job_title": "محصل", "job_code": "F00175", "is_employee": true}, {"num": "53.0", "name": "العافية محمد عوض الكريم", "server": "103", "transfer": "625", "ext": ")02(", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115000902.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "al-aafiya.wad@vscl.com.sa", "job_title": "محصل", "job_code": "F00070", "is_employee": true}, {"num": "54.0", "name": "مازن احمد عبدالله ابوبكر", "server": "103", "transfer": "626", "ext": ")01(", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115000901.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "mazen.abdullah@vscl.com.sa", "job_title": "محصل", "job_code": "F00071", "is_employee": true}, {"num": "55.0", "name": "عبدالرحمن ابو القاسم على باري", "server": "103", "transfer": "640", "ext": "46", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115007046.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "AbdulRahmanAlQasim@vscl.com.sa", "job_title": "محصل", "job_code": "F00182", "is_employee": true}, {"num": "56.0", "name": "سعيد صالح حسن على", "server": "103", "transfer": "627", "ext": "58", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "115007058.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "saeed.hassan@vscl.com.sa", "job_title": "محصل", "job_code": "F00072", "is_employee": true}, {"num": "57.0", "name": "فارس جمال طاهر", "server": "103", "transfer": "628", "ext": ")03(", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000903.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Fares.Jamal@vscl.com.sa", "job_title": "محصل", "job_code": "F00074", "is_employee": true}, {"num": "58.0", "name": "اسراء مبارك ادم نور الدين", "server": "103", "transfer": "631", "ext": "05", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000905.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Israa.Mubarak@vscl.com.sa", "job_title": "محصل", "job_code": "F00077", "is_employee": true}, {"num": "59.0", "name": "اسامه طه محمد نور طه", "server": "103", "transfer": "632", "ext": "04", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000904.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Osama.Taha@vscl.com.sa", "job_title": "محصل", "job_code": "F00078", "is_employee": true}, {"num": "60.0", "name": "محمود محمد عيسي محمد", "server": "103", "transfer": "634", "ext": "08", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000908.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Mahmoud.Issa@vscl.com.sa", "job_title": "محصل", "job_code": "F00080", "is_employee": true}, {"num": "61.0", "name": "ماريا خالد الدسوقي البدوي", "server": "103", "transfer": "635", "ext": "305", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115100305.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Maria.El-Desouki@vscl.com.sa", "job_title": "محصل", "job_code": "F00081", "is_employee": true}, {"num": "62.0", "name": "افنان مبارك مصطفي احمد", "server": "103", "transfer": "636", "ext": "98", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000898.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Afnan.Mubarak@vscl.com.sa", "job_title": "محصل", "job_code": "F00082", "is_employee": true}, {"num": "63.0", "name": "هشام ياسر عبدالله الطاهر", "server": "103", "transfer": "637", "ext": "09", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "115000909.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "Hisham.Yasser@vscl.com.sa", "job_title": "محصل", "job_code": "F00083", "is_employee": true}, {"num": "64.0", "name": "ارارسو سراج سعيد محمد", "server": "103", "transfer": "615", "ext": "89", "supervisor": "تحت تغير مشرف", "work_num": "115000889.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "ararsu.siraj@vscl.com.sa", "job_title": "محصل", "job_code": "F00046", "is_employee": true}, {"num": "65.0", "name": "نسمة التاج عبد الماجد", "server": "103", "transfer": "246", "ext": "49", "supervisor": "محمد سعيد", "work_num": "115007049.0", "branch": "العبور", "ip": "", "seat": "", "project": "STC", "email": "nesma.eltaj@vscl.com.sa", "job_title": "محصل", "job_code": "F00019", "is_employee": true}, {"num": "66.0", "name": "صالح محمد", "server": "100", "transfer": "3012", "ext": "56", "supervisor": "", "work_num": "115007056.0", "branch": "الرياض", "ip": "", "seat": "", "project": "علم تم", "email": "saleh.mohammed@vscl.com.sa", "job_title": "محصل", "job_code": "505", "is_employee": true}, {"num": "67.0", "name": "اميره عبدالرحمن اسماعيل", "server": "103", "transfer": "616", "ext": "51", "supervisor": "تحت تغير مشرف", "work_num": "115007051.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "amira.abdulrahman@vscl.com.sa", "job_title": "محصل", "job_code": "F00047", "is_employee": true}, {"num": "68.0", "name": "عيسي عبدالله ابراهيم", "server": "103", "transfer": "617", "ext": "309", "supervisor": "تحت تغير مشرف", "work_num": "115100309.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "issa.abdullah@vscl.com.sa", "job_title": "محصل", "job_code": "F00048", "is_employee": true}, {"num": "69.0", "name": "عمر ابراهيم البدوى", "server": "103", "transfer": "224", "ext": ")07(", "supervisor": "محمد سعيد", "work_num": "115000907.0", "branch": "العبور", "ip": "", "seat": "", "project": "STC", "email": "omer.ibrahim@vscl.com.sa", "job_title": "محصل", "job_code": "F00021", "is_employee": true}, {"num": "70.0", "name": "مشاعل", "server": "100", "transfer": "3006", "ext": "303", "supervisor": "تحت تغير مشرف", "work_num": "115100303.0", "branch": "الرياض", "ip": "", "seat": "", "project": "شركات", "email": "mashael.al-sughaiyer@vscl.com.sa", "job_title": "محصل", "job_code": "603", "is_employee": true}, {"num": "71.0", "name": "عادل على جابر حسن", "server": "103", "transfer": "618", "ext": "54", "supervisor": "تحت تغير مشرف", "work_num": "115007054.0", "branch": "الدقي", "ip": "", "seat": "", "project": "STC", "email": "adel.ali@vscl.com.sa", "job_title": "محصل", "job_code": "F00049", "is_employee": true}, {"num": "72.0", "name": "سماهر فضل", "server": "100", "transfer": "810", "ext": "307", "supervisor": "محمد عبده", "work_num": "115100307.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "samahaer.alfadul@vscl.com.sa", "job_title": "محصل", "job_code": "F00031", "is_employee": true}, {"num": "73.0", "name": "سلمي ماهر", "server": "100", "transfer": "708", "ext": "83", "supervisor": "احمد مصطفي عوض", "work_num": "115000883.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "salma.maher@vscl.com.sa", "job_title": "محصل", "job_code": "F00062", "is_employee": true}, {"num": "74.0", "name": "ريماز محمد", "server": "100", "transfer": "707", "ext": "45", "supervisor": "احمد مصطفي عوض", "work_num": "115007045.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "rimaz.zein@vscl.com.sa", "job_title": "محصل", "job_code": "F00061", "is_employee": true}, {"num": "75.0", "name": "حسن عادل حسن خليفة", "server": "101", "transfer": "723", "ext": "909", "supervisor": "احمد مصطفي عوض", "work_num": "115004909.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "hassan.adel@vscl.com.sa", "job_title": "محصل", "job_code": "F00113", "is_employee": true}, {"num": "76.0", "name": "نوال رمضان ادم", "server": "101", "transfer": "724", "ext": "910", "supervisor": "احمد مصطفي عوض", "work_num": "115004910.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Nawal.Ramadan@vscl.com.sa", "job_title": "محصل", "job_code": "F00114", "is_employee": true}, {"num": "77.0", "name": "هيفاء محمد على سعيد", "server": "101", "transfer": "725", "ext": "911", "supervisor": "احمد مصطفي عوض", "work_num": "115004911.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Haifa.Mohamed@vscl.com.sa", "job_title": "محصل", "job_code": "F00115", "is_employee": true}, {"num": "78.0", "name": "نسيبة عباس محمد على", "server": "100", "transfer": "716", "ext": "93", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115000893.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Nusaiba.Abbas@vscl.com.sa", "job_title": "محصل", "job_code": "F00090", "is_employee": true}, {"num": "79.0", "name": "خالد محمد المعتصم احمد", "server": "100", "transfer": "717", "ext": "94", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115000894.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Khaled.Al-Mutasim@vscl.com.sa", "job_title": "محصل", "job_code": "F00091", "is_employee": true}, {"num": "80.0", "name": "سارة محمد ناصر إبراهيم", "server": "100", "transfer": "720", "ext": "97", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115000897.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Sarah.Nasser@vscl.com.sa", "job_title": "محصل", "job_code": "F00094", "is_employee": true}, {"num": "81.0", "name": "كمال امان ادم محمد", "server": "100", "transfer": "721", "ext": "55", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115007055.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Kamal.Adam@vscl.com.sa", "job_title": "محصل", "job_code": "F00095", "is_employee": true}, {"num": "82.0", "name": "مهند ضيف الله محمد عايض", "server": "100", "transfer": "722", "ext": "57", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115007057.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "muhannad.daifallah@vscl.com.sa", "job_title": "محصل", "job_code": "F00096", "is_employee": true}, {"num": "83.0", "name": "عيسي محمد داود ابراهيم", "server": "101", "transfer": "729", "ext": "915", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "115004915.0", "branch": "الدقي", "ip": "", "seat": "", "project": "موبايلي", "email": "Issa.Dawood@vscl.com.sa", "job_title": "محصل", "job_code": "F00119", "is_employee": true}, {"num": "84.0", "name": "عمر الامين محمد حسن", "server": "101", "transfer": "801", "ext": "900", "supervisor": "محمد عبده", "work_num": "115004900.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Omar.Elamin@vscl.com.sa", "job_title": "محصل", "job_code": "F00100", "is_employee": true}, {"num": "85.0", "name": "اكرم صباح احمد", "server": "101", "transfer": "802", "ext": "901", "supervisor": "محمد عبده", "work_num": "115004901.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Akram.Sabah@vscl.com.sa", "job_title": "محصل", "job_code": "F00101", "is_employee": true}, {"num": "86.0", "name": "عبدالله مصطفي البدوي", "server": "101", "transfer": "803", "ext": "902", "supervisor": "محمد عبده", "work_num": "115004902.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Abdullah.Elbadawi@vscl.com.sa", "job_title": "محصل", "job_code": "F00102", "is_employee": true}, {"num": "87.0", "name": "اشراقة مصلح ابراهيم حامد", "server": "101", "transfer": "804", "ext": "903", "supervisor": "محمد عبده", "work_num": "115004903.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Ishraqah.Ibrahim@vscl.com.sa", "job_title": "محصل", "job_code": "F00103", "is_employee": true}, {"num": "88.0", "name": "اسراء صلاح محمد صالح", "server": "101", "transfer": "805", "ext": "904", "supervisor": "محمد عبده", "work_num": "115004904.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Israa.Salah@vscl.com.sa", "job_title": "محصل", "job_code": "F00104", "is_employee": true}, {"num": "89.0", "name": "الفه عبدالهادي رزق الله", "server": "101", "transfer": "806", "ext": "905", "supervisor": "محمد عبده", "work_num": "115004905.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Alfa.Abdelhadi@vscl.com.sa", "job_title": "محصل", "job_code": "F00105", "is_employee": true}, {"num": "90.0", "name": "خالد طه احمد طه", "server": "101", "transfer": "807", "ext": "906", "supervisor": "محمد عبده", "work_num": "115004906.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Khaled.Taha@vscl.com.sa", "job_title": "محصل", "job_code": "F00106", "is_employee": true}, {"num": "91.0", "name": "فيصل جمال احمد محمد", "server": "101", "transfer": "808", "ext": "907", "supervisor": "محمد عبده", "work_num": "115004907.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Faisal.Jamal@vscl.com.sa", "job_title": "محصل", "job_code": "F00107", "is_employee": true}, {"num": "92.0", "name": "يونس محمد الامين ادم", "server": "101", "transfer": "809", "ext": "908", "supervisor": "محمد عبده", "work_num": "115004908.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Younis.Elamin@vscl.com.sa", "job_title": "محصل", "job_code": "F00108", "is_employee": true}, {"num": "93.0", "name": "ياسمين ناصر احمد الحسين", "server": "101", "transfer": "811", "ext": "917", "supervisor": "محمد عبده", "work_num": "115004917.0", "branch": "الدقي", "ip": "", "seat": "", "project": "كهرباء", "email": "Yasmin.Nasser@vscl.com.sa", "job_title": "محصل", "job_code": "F00122", "is_employee": true}, {"num": "94.0", "name": "محمد إسماعيل", "server": "", "transfer": "666", "ext": "", "supervisor": "", "work_num": "", "branch": "مصر", "ip": "", "seat": "", "project": "مدير عام فروع مصر", "email": "mohamed.esmael@vscl.com.sa", "job_title": "إدارة فروع مصر", "job_code": "F00004", "is_employee": true}, {"num": "95.0", "name": "دعاء سامي", "server": "", "transfer": "207", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف العمليات", "email": "doaa.samy@vscl.com.sa", "job_title": "مشرف العمليات", "job_code": "F00007", "is_employee": true}, {"num": "96.0", "name": "نورا  سليمان", "server": "", "transfer": "833", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرفة تامين", "email": "Noura.Othman@vscl.com.sa", "job_title": "مشرف تامين", "job_code": "F00086", "is_employee": true}, {"num": "97.0", "name": "احمد مصطفي عوض", "server": "", "transfer": "701", "ext": "", "supervisor": "احمد مصطفي عوض", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف موبايلي", "email": "ahmed.awad@vscl.com.sa", "job_title": "مشرف", "job_code": "F00055", "is_employee": true}, {"num": "98.0", "name": "محمد ابراهيم عبدالواسع", "server": "", "transfer": "715", "ext": "", "supervisor": "محمد ابراهيم عبدالواسع", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف موبايلي", "email": "Mohamed.Ibrahim@vscl.com.sa", "job_title": "مشرف", "job_code": "F00088", "is_employee": true}, {"num": "99.0", "name": "عبدالله حسين", "server": "", "transfer": "664", "ext": "", "supervisor": "عبدالله حسين عبدالله محمد", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف stc", "email": "abdullah.hussein@vscl.com.sa", "job_title": "مشرف", "job_code": "F00064", "is_employee": true}, {"num": "100.0", "name": "حمزة احمد جابر", "server": "", "transfer": "665", "ext": "", "supervisor": "حمزة احمد جابر ابوبكر", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف stc", "email": "Hamza.Jaber@vscl.com.sa", "job_title": "مشرف", "job_code": "F00073", "is_employee": true}, {"num": "101.0", "name": "محمد عبده عبدالواهاب", "server": "", "transfer": "668", "ext": "", "supervisor": "محمد عبده", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف الكهرباء", "email": "Mohamed.Abdo@vscl.com.sa", "job_title": "مشرف الكهرباء", "job_code": "F00099", "is_employee": true}, {"num": "102.0", "name": "ابتسام حمدي علي محمد", "server": "", "transfer": "673", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مشرف الجودة", "email": "Ibtisam.Hamdi@vscl.com.sa", "job_title": "مشرف الجودة", "job_code": "F00162", "is_employee": true}, {"num": "103.0", "name": "خلود عماد جلال عبدالحليم", "server": "", "transfer": "676", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "الرقابة والجوده", "email": "Khloud.Emad@vscl.com.sa", "job_title": "الرقابة والجوده", "job_code": "F00178", "is_employee": true}, {"num": "104.0", "name": "منار محمد ابراهيم اسماعيل", "server": "", "transfer": "671", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "الرقابة والجوده", "email": "manar.ibrahim@vscl.com.sa", "job_title": "الرقابة والجوده", "job_code": "F00159", "is_employee": true}, {"num": "105.0", "name": "علي محمد عوض", "server": "", "transfer": "3025", "ext": "", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "مسؤول تطوير الاعمال", "email": "ali.mohamed@vscl.com.sa", "job_title": "مسؤول تطوير الأعمال", "job_code": "F00061", "is_employee": true}, {"num": "106.0", "name": "محمد سعيد", "server": "", "transfer": "203", "ext": "", "supervisor": "", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "مشرف موبايلي", "email": "mohammed.saeed@vscl.com.sa", "job_title": "مشرف", "job_code": "F00012", "is_employee": true}, {"num": "107.0", "name": "ناصر فرج", "server": "", "transfer": "3016", "ext": "", "supervisor": "منسق", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "اداري", "email": "nasser.faraj@vscl.com.sa", "job_title": "منسق", "job_code": "513", "is_employee": true}, {"num": "108.0", "name": "حازم محمد", "server": "", "transfer": "227", "ext": "", "supervisor": "", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "مدير العمليات", "email": "hazem.mohammed@vscl.com.sa", "job_title": "مدير العمليات", "job_code": "F00006", "is_employee": true}, {"num": "109.0", "name": "يحي طه", "server": "", "transfer": "254", "ext": "", "supervisor": "يحي", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "مشرف العمليات", "email": "yahya.taha@vscl.com.sa", "job_title": "مشرف العمليات", "job_code": "F00008", "is_employee": true}, {"num": "110.0", "name": "ثريا  محمود محمد", "server": "", "transfer": "669", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "اداري", "email": "Thuraya.Mahmoud@vscl.com.sa", "job_title": "العمليات", "job_code": "F00111", "is_employee": true}, {"num": "111.0", "name": "الزهراء مصطفى امين", "server": "", "transfer": "223", "ext": "", "supervisor": "", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "اداري", "email": "alzhraa.mustafa@vscl.com.sa", "job_title": "العمليات", "job_code": "F00011", "is_employee": true}, {"num": "112.0", "name": "مير مجتبى", "server": "", "transfer": "3046", "ext": "", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "اداري", "email": "mir.mujtaba@vscl.com.sa", "job_title": "مسانده", "job_code": "509", "is_employee": true}, {"num": "113.0", "name": "احمد فتحي امام نصرالدين", "server": "", "transfer": "677", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "موظف استقبال", "email": "Ahmed.Fathi@vscl.com.sa", "job_title": "مساندة", "job_code": "F00015", "is_employee": true}, {"num": "114.0", "name": "مصطفي ربيع احمد", "server": "", "transfer": "667", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "موظف حسابات", "email": "Mustafa.Rabie@vscl.com.sa", "job_title": "حسابات", "job_code": "F00098", "is_employee": true}, {"num": "115.0", "name": "عبدالله طه محمد سليمان", "server": "", "transfer": "672", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "محاسب", "email": "abdullah.taha@vscl.com.sa", "job_title": "محاسب", "job_code": "F00160", "is_employee": true}, {"num": "116.0", "name": "ايمن يحي زكريا عثمان", "server": "", "transfer": "670", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "it", "email": "ayman.zakaria@vscl.com.sa", "job_title": "it", "job_code": "F00123", "is_employee": true}, {"num": "117.0", "name": "اسراء سيد محمد اسماعيل", "server": "", "transfer": "219", "ext": "", "supervisor": "", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "اداري", "email": "esraa.saied@vscl.com.sa", "job_title": "العمليات", "job_code": "F00010", "is_employee": true}, {"num": "118.0", "name": "هند مصطفى عبد الحميد", "server": "", "transfer": "222", "ext": "", "supervisor": "", "work_num": "", "branch": "العبور", "ip": "", "seat": "", "project": "اداري", "email": "hend.mustafa@vscl.com.sa", "job_title": "العمليات", "job_code": "F00009", "is_employee": true}, {"num": "119.0", "name": "اسماء بخيت بكر بخيت", "server": "", "transfer": "بوفيه", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "الخدمات المعاونة", "email": "الخدمات المعاونة", "job_title": "الخدمات المعاونة", "job_code": "F00173", "is_employee": true}, {"num": "120.0", "name": "شيماء جمعه محمود إبراهيم", "server": "", "transfer": "674", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "أخصائي موارد بشرية عام", "email": "Shaimaa.Gomaa@vscl.com.sa", "job_title": "أخصائي موارد بشرية عام", "job_code": "F00163", "is_employee": true}, {"num": "121.0", "name": "حسن مصطفى على", "server": "", "transfer": "661", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "مدير الموارد البشرية", "email": "hassan.mostafa@vscl.com.sa", "job_title": "مدير الموارد البشرية", "job_code": "F00005", "is_employee": true}, {"num": "122.0", "name": "حبيبة خالد احمد", "server": "", "transfer": "663", "ext": "", "supervisor": "", "work_num": "", "branch": "الدقي", "ip": "", "seat": "", "project": "اداري", "email": "Habiba.Khaled@vscl.com.sa", "job_title": "العمليات", "job_code": "F00054", "is_employee": true}, {"num": "123.0", "name": "حذيفة", "server": "", "transfer": "3028", "ext": "", "supervisor": "115000890", "work_num": "115000891.0", "branch": "الرياض", "ip": "", "seat": "", "project": "اداري", "email": "huzifamuaz@vscl.com.sa", "job_title": "مسانده", "job_code": "107", "is_employee": true}, {"num": "124.0", "name": "فاطمة سعيد عبدالله", "server": "", "transfer": "3018", "ext": "", "supervisor": "فاطمة", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "اداري", "email": "fatima.saeed@vscl.com.sa", "job_title": "مساندة", "job_code": "602", "is_employee": true}, {"num": "125.0", "name": "امل عبدالله", "server": "", "transfer": "3027-3034", "ext": "", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "اداري", "email": "amal@vscl.com.sa", "job_title": "مسئولة جودة", "job_code": "601", "is_employee": true}, {"num": "126.0", "name": "احمد صابر", "server": "", "transfer": "3042", "ext": "", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "IT Officer", "email": "ahmed.saber@vscl.com.sa", "job_title": "IT Officer", "job_code": "35", "is_employee": true}, {"num": "127.0", "name": "احمد نعمان", "server": "", "transfer": "3023", "ext": "3048", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "مدير الجودة والتحصيل", "email": "Ahmed.Noaman@vscl.com.sa", "job_title": "مدير الجودة والتحصيل", "job_code": "20", "is_employee": true}, {"num": "128.0", "name": "ريم", "server": "", "transfer": "3022", "ext": "", "supervisor": "", "work_num": "", "branch": "الرياض", "ip": "", "seat": "", "project": "مساعد تنفيذي", "email": "walkahtani@vscl.com.sa", "job_title": "مساعد تنفيذي", "job_code": "607", "is_employee": true}];
+
+const EMPLOYEES = RAW.filter(r => r.is_employee);
+
+let filtered = [...EMPLOYEES];
+let sortKey = '', sortDir = 1;
+let chartBranch, chartProject, chartServer;
+
+function normalize(str) { return (str || '').trim().replace(/\s+/g,' '); }
+
+function initFilters() {
+  const branches = [...new Set(EMPLOYEES.map(e=>e.branch).filter(Boolean))].sort();
+  const projects = [...new Set(EMPLOYEES.map(e=>e.project).filter(Boolean))].sort();
+  const servers  = [...new Set(EMPLOYEES.map(e=>e.server).filter(Boolean))].sort();
+  const sups     = [...new Set(EMPLOYEES.map(e=>normalize(e.supervisor)).filter(Boolean))].sort();
+
+  const fill = (id, vals) => {
+    const sel = document.getElementById(id);
+    vals.forEach(v => { const o=document.createElement('option'); o.value=v; o.text=v; sel.appendChild(o); });
+  };
+  fill('filter-branch', branches);
+  fill('filter-project', projects);
+  fill('filter-server', servers);
+  fill('filter-supervisor', sups);
+}
+
+function applyFilters() {
+  const q    = document.getElementById('search').value.trim().toLowerCase();
+  const br   = document.getElementById('filter-branch').value;
+  const pr   = document.getElementById('filter-project').value;
+  const sv   = document.getElementById('filter-server').value;
+  const sup  = document.getElementById('filter-supervisor').value;
+
+  filtered = EMPLOYEES.filter(e => {
+    if (q && !e.name.toLowerCase().includes(q)) return false;
+    if (br && e.branch !== br) return false;
+    if (pr && e.project !== pr) return false;
+    if (sv && e.server !== sv) return false;
+    if (sup && normalize(e.supervisor) !== sup) return false;
+    return true;
+  });
+
+  if (sortKey) filtered.sort((a,b)=>((a[sortKey]||'')>(b[sortKey]||'') ? sortDir : -sortDir));
+
+  updateKPIs();
+  renderTable();
+  updateCharts();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortDir *= -1;
+  else { sortKey = key; sortDir = 1; }
+  applyFilters();
+}
+
+function resetFilters() {
+  document.getElementById('search').value='';
+  ['filter-branch','filter-project','filter-server','filter-supervisor'].forEach(id=>document.getElementById(id).value='');
+  sortKey=''; sortDir=1;
+  applyFilters();
+}
+
+function updateKPIs() {
+  const count = filtered.length;
+  document.getElementById('kpi-total').textContent = count;
+  document.getElementById('kpi-branches').textContent = new Set(filtered.map(e=>e.branch).filter(Boolean)).size;
+  document.getElementById('kpi-projects').textContent = new Set(filtered.map(e=>e.project).filter(Boolean)).size;
+  document.getElementById('kpi-servers').textContent  = new Set(filtered.map(e=>e.server).filter(Boolean)).size;
+  document.getElementById('kpi-supervisors').textContent = new Set(filtered.map(e=>normalize(e.supervisor)).filter(Boolean)).size;
+  document.getElementById('live-count').textContent = `${count} موظف`;
+  document.getElementById('result-count').textContent = `${count} موظف`;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const noRes = document.getElementById('noResults');
+  if (!filtered.length) { tbody.innerHTML=''; noRes.style.display='block'; return; }
+  noRes.style.display='none';
+  const sClass = s => `badge badge-server-${s||'0'}`;
+  tbody.innerHTML = filtered.map((e,i)=>`
+    <tr>
+      <td class="row-num">${i+1}</td>
+      <td class="name-cell">${e.name||'—'}</td>
+      <td><span class="badge badge-branch">${e.branch||'—'}</span></td>
+      <td>${e.project||'—'}</td>
+      <td><span class="${sClass(e.server)}">${e.server||'—'}</span></td>
+      <td>${e.transfer||'—'}</td>
+      <td>${e.ext||'—'}</td>
+      <td>${e.supervisor||'—'}</td>
+      <td style="direction:ltr;text-align:right">${e.work_num||'—'}</td>
+      <td style="direction:ltr;text-align:right;font-size:11px;color:#64748b">${e.email||'—'}</td>
+      <td>${e.job_title||'—'}</td>
+      <td>${e.job_code||'—'}</td>
+    </tr>`).join('');
+}
+
+const PALETTE = ['#00d4ff','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4','#8b5cf6','#34d399','#fbbf24','#f87171'];
+
+function buildChart(ctx, type, labels, data, colors) {
+  return new Chart(ctx, {
+    type,
+    data: { labels, datasets:[{ data, backgroundColor: colors||PALETTE, borderWidth:0, borderRadius: type==='bar'?6:0 }] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: { legend:{ position:'right', labels:{ color:'#94a3b8', font:{family:'Cairo',size:11}, boxWidth:12, padding:8 } }, tooltip:{ callbacks:{ title:i=>i[0].label } } },
+      scales: type==='bar' ? { x:{ticks:{color:'#64748b',font:{family:'Cairo',size:10}},grid:{color:'rgba(255,255,255,0.04)'}}, y:{ticks:{color:'#64748b',font:{family:'Cairo',size:10}},grid:{color:'rgba(255,255,255,0.06)'}} } : {},
+    }
+  });
+}
+
+function groupCount(arr, key) {
+  const m={};
+  arr.forEach(e=>{ const v=e[key]||'غير محدد'; m[v]=(m[v]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+
+function initCharts() {
+  const branchData = groupCount(EMPLOYEES,'branch');
+  const projectData = groupCount(EMPLOYEES,'project').slice(0,8);
+  const serverData = groupCount(EMPLOYEES,'server');
+
+  chartBranch = buildChart(document.getElementById('chartBranch'),'doughnut', branchData.map(x=>x[0]), branchData.map(x=>x[1]));
+  chartProject = buildChart(document.getElementById('chartProject'),'bar', projectData.map(x=>x[0]), projectData.map(x=>x[1]), PALETTE);
+  chartServer = buildChart(document.getElementById('chartServer'),'doughnut', serverData.map(x=>x[0]), serverData.map(x=>x[1]));
+}
+
+function updateCharts() {
+  const update = (chart, key, isBar, limit) => {
+    const data = groupCount(filtered, key);
+    const d = isBar ? data.slice(0,limit||8) : data;
+    chart.data.labels = d.map(x=>x[0]);
+    chart.data.datasets[0].data = d.map(x=>x[1]);
+    if (!isBar) chart.data.datasets[0].backgroundColor = PALETTE.slice(0,d.length);
+    chart.update();
+  };
+  update(chartBranch, 'branch', false);
+  update(chartProject, 'project', true, 8);
+  update(chartServer, 'server', false);
+}
+
+['search','filter-branch','filter-project','filter-server','filter-supervisor'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', applyFilters);
+  document.getElementById(id).addEventListener('change', applyFilters);
+});
+
+initFilters();
+initCharts();
+applyFilters();
+</script>
+</body>
+</html>
